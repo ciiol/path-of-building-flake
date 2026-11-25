@@ -2,7 +2,7 @@
 
 pkgs.stdenv.mkDerivation rec {
   pname = "path-of-building";
-  version = "2.68.1";
+  version = "2.69.0";
   name = "path-of-building-${version}";
   outputs = [
     "out"
@@ -11,7 +11,7 @@ pkgs.stdenv.mkDerivation rec {
 
   src = fetchTarball {
     url = "https://github.com/PathOfBuildingCommunity/PathOfBuilding/archive/refs/tags/v${version}.tar.gz";
-    sha256 = "143b4yfx7bk8wm2hmfczwfv4sj03v058aykdxpd6idrxz9a5mln1";
+    sha256 = "1nw0sg3zbrf6ngybwxxvibqn1mh1np6aip9rqrqiy2lvp8qq6n22";
   };
   patches = [ ./patches/pob-stop-updates.patch ];
 
