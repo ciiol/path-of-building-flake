@@ -34,6 +34,7 @@
           rusty-path-of-building = (import ./rusty-path-of-building.nix) { inherit pkgs; };
           path-of-building = path-of-building "poe1";
           path-of-building-poe2 = path-of-building "poe2";
+          default = packages.path-of-building;
         };
 
         apps = {
@@ -51,8 +52,6 @@
             program = rpob packages;
           };
         };
-
-        defaultPackage = packages.path-of-building;
       }
     );
 }
