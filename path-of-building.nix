@@ -1,4 +1,8 @@
-{ pkgs, game }:
+{
+  stdenv,
+  fetchFromGitHub,
+  game,
+}:
 
 let
   sources = {
@@ -23,14 +27,14 @@ let
   };
   source = sources.${game};
 in
-pkgs.stdenv.mkDerivation {
+stdenv.mkDerivation {
   inherit (source) pname version;
   outputs = [
     "out"
     "env"
   ];
 
-  src = pkgs.fetchFromGitHub {
+  src = fetchFromGitHub {
     owner = "PathOfBuildingCommunity";
     inherit (source) repo hash;
     tag = "v${source.version}";

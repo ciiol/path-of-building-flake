@@ -28,11 +28,11 @@
               source ${pob.env}
               exec ${rpob packages} ${pob.game} "$@"
             '';
-          path-of-building = game: (import ./path-of-building.nix) { inherit pkgs game; };
+          path-of-building = game: pkgs.callPackage ./path-of-building.nix { inherit game; };
         in
         rec {
           packages = {
-            rusty-path-of-building = (import ./rusty-path-of-building.nix) { inherit pkgs; };
+            rusty-path-of-building = pkgs.callPackage ./rusty-path-of-building.nix { };
             path-of-building = path-of-building "poe1";
             path-of-building-poe2 = path-of-building "poe2";
             default = packages.path-of-building;

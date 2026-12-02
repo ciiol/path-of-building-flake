@@ -1,10 +1,27 @@
-{ pkgs }:
+{
+  lib,
+  stdenv,
+  rustPlatform,
+  fetchFromGitHub,
+  pkg-config,
+  aws-lc,
+  curl,
+  luajit,
+  zstd,
+  openssl,
+  libxkbcommon,
+  vulkan-loader,
+  wayland,
+  libx11,
+  libxcursor,
+  libxi,
+}:
 
-pkgs.rustPlatform.buildRustPackage (finalAttrs: {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "rusty-path-of-building";
   version = "0.3.5";
 
-  src = pkgs.fetchFromGitHub {
+  src = fetchFromGitHub {
     owner = "meehl";
     repo = "rusty-path-of-building";
     tag = "v${finalAttrs.version}";
@@ -18,27 +35,27 @@ pkgs.rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoHash = "sha256-FAJxHua7C/11Lwo2bzXSaenBujthTr92QvNmhCDf7Kw=";
 
-  nativeBuildInputs = [ pkgs.pkg-config ];
+  nativeBuildInputs = [ pkg-config ];
 
   buildInputs = [
-    pkgs.aws-lc
-    pkgs.curl
-    pkgs.luajit
-    pkgs.zstd
+    aws-lc
+    curl
+    luajit
+    zstd
   ]
-  ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.openssl ];
+  ++ lib.optionals stdenv.hostPlatform.isLinux [ openssl ];
 
   # winit and wgpu dlopen these at runtime.
-  postFixup = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+  postFixup = lib.optionalString stdenv.hostPlatform.isLinux ''
     patchelf $out/bin/rusty-path-of-building \
       --add-rpath ${
-        pkgs.lib.makeLibraryPath [
-          pkgs.libxkbcommon
-          pkgs.vulkan-loader
-          pkgs.wayland
-          pkgs.libx11
-          pkgs.libxcursor
-          pkgs.libxi
+        lib.makeLibraryPath [
+          libxkbcommon
+          vulkan-loader
+          wayland
+          libx11
+          libxcursor
+          libxi
         ]
       }
   '';
