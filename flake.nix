@@ -6,7 +6,7 @@
   };
 
   outputs =
-    { nixpkgs, ... }:
+    { self, nixpkgs, ... }:
     let
       systems = [
         "aarch64-darwin"
@@ -35,5 +35,13 @@
           default = path-of-building;
         }
       );
+
+      formatter = nixpkgs.lib.genAttrs systems (
+        system: nixpkgs.legacyPackages.${system}.callPackage ./formatter.nix { }
+      );
+
+      checks = nixpkgs.lib.genAttrs systems (system: {
+        formatting = self.formatter.${system}.check self;
+      });
     };
 }
