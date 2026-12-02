@@ -1,5 +1,5 @@
 {
-  description = "Path Of Building - Offline build planner for Path of Exile.";
+  description = "Path Of Building - Offline build planner for Path of Exile and Path of Exile 2.";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs";
@@ -20,24 +20,30 @@
         # rusty-path-of-building runs the PoB found in the current directory
         # and skips its own download of PoB.
         launcher =
-          packages:
+          packages: pob:
           pkgs.writeShellScript "launcher" ''
             set -e
-            cd ${packages.path-of-building.out}
-            source ${packages.path-of-building.env}
-            exec ${rpob packages} poe1 "$@"
+            cd ${pob.out}
+            source ${pob.env}
+            exec ${rpob packages} ${pob.game} "$@"
           '';
+        path-of-building = game: (import ./path-of-building.nix) { inherit pkgs game; };
       in
       rec {
         packages = {
           rusty-path-of-building = (import ./rusty-path-of-building.nix) { inherit pkgs; };
-          path-of-building = (import ./path-of-building.nix) { inherit pkgs; };
+          path-of-building = path-of-building "poe1";
+          path-of-building-poe2 = path-of-building "poe2";
         };
 
         apps = {
           default = {
             type = "app";
-            program = "${launcher packages}";
+            program = "${launcher packages packages.path-of-building}";
+          };
+          path-of-building-poe2 = {
+            type = "app";
+            program = "${launcher packages packages.path-of-building-poe2}";
           };
           rusty-path-of-building = {
             type = "app";
