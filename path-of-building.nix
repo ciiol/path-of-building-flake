@@ -1,6 +1,9 @@
 {
+  lib,
   stdenv,
   fetchFromGitHub,
+  makeWrapper,
+  rusty-path-of-building,
   game,
 }:
 
@@ -29,10 +32,6 @@ let
 in
 stdenv.mkDerivation {
   inherit (source) pname version;
-  outputs = [
-    "out"
-    "env"
-  ];
 
   src = fetchFromGitHub {
     owner = "PathOfBuildingCommunity";
@@ -41,28 +40,33 @@ stdenv.mkDerivation {
   };
   patches = [ ./patches/pob-stop-updates.patch ] ++ source.patches;
 
-  # The rusty-path-of-building argument that selects this game.
-  passthru = { inherit game; };
+  nativeBuildInputs = [ makeWrapper ];
 
   installPhase = ''
-    mkdir -p $out/runtime
-    cp -r runtime/lua/ $out/runtime/lua
-    cp -r spec/ $out/spec
-    cp -r src/ $out/src
+    pob=$out/share/${source.pname}
+    mkdir -p $pob/runtime
+    cp -r runtime/lua/ $pob/runtime/lua
+    cp -r spec/ $pob/spec
+    cp -r src/ $pob/src
 
-    cp changelog.txt help.txt $out/src
-    touch $out/installed.cfg
+    cp changelog.txt help.txt $pob/src
+    touch $pob/installed.cfg
 
-    cat >$out/manifest.xml <<EOL
+    cat >$pob/manifest.xml <<EOL
     <?xml version='1.0' encoding='UTF-8'?>
     <PoBVersion>
       <Version number="${source.version}" branch="release" platform="nix"/>
     </PoBVersion>
     EOL
 
-    cat >$env <<EOL
-    export LUA_PATH='$out/runtime/lua/?.lua;$out/runtime/lua/?/init.lua;$out/src/?.lua'
-    export LUA_CPATH=
-    EOL
+    # rusty-path-of-building runs the PoB found in the current directory
+    # and skips its own download of PoB.
+    makeWrapper ${lib.getExe rusty-path-of-building} $out/bin/${source.pname} \
+      --chdir $pob \
+      --set LUA_PATH "$pob/runtime/lua/?.lua;$pob/runtime/lua/?/init.lua;$pob/src/?.lua" \
+      --set LUA_CPATH "" \
+      --add-flags ${game}
   '';
+
+  meta.mainProgram = source.pname;
 }
