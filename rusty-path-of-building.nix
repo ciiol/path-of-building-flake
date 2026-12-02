@@ -45,6 +45,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [ openssl ];
 
+  postInstall = ''
+    install -Dm444 assets/icon.png \
+      $out/share/icons/hicolor/256x256/apps/rusty-path-of-building.png
+  '';
+
   # winit and wgpu dlopen these at runtime.
   postFixup = lib.optionalString stdenv.hostPlatform.isLinux ''
     patchelf $out/bin/rusty-path-of-building \

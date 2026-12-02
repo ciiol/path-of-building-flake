@@ -3,6 +3,8 @@
   stdenv,
   fetchFromGitHub,
   makeWrapper,
+  makeDesktopItem,
+  copyDesktopItems,
   rusty-path-of-building,
   game,
 }:
@@ -11,7 +13,10 @@ let
   sources = {
     poe1 = {
       pname = "path-of-building";
+      desktopName = "Path of Building";
       description = "Offline build planner for Path of Exile";
+      urlScheme = "pob";
+      windowAppId = "rusty-path-of-building-1";
       repo = "PathOfBuilding";
       version = "2.69.0";
       hash = "sha256-QliDMbqbCh9xxjndqMy1AdZg8Yq7d778s8bl9cfTgNs=";
@@ -19,7 +24,10 @@ let
     };
     poe2 = {
       pname = "path-of-building-poe2";
+      desktopName = "Path of Building 2";
       description = "Offline build planner for Path of Exile 2";
+      urlScheme = "pob2";
+      windowAppId = "rusty-path-of-building-2";
       repo = "PathOfBuilding-PoE2";
       version = "0.23.1";
       hash = "sha256-/LXFHCaRsC/BXC2piS+XFXRKRIPeoUQh7qIbUSZwhmM=";
@@ -42,9 +50,33 @@ stdenv.mkDerivation {
   };
   patches = [ ./patches/pob-stop-updates.patch ] ++ source.patches;
 
-  nativeBuildInputs = [ makeWrapper ];
+  nativeBuildInputs = [
+    makeWrapper
+    copyDesktopItems
+  ];
+
+  desktopItems = [
+    (makeDesktopItem {
+      # Desktop environments match a window to its .desktop file by the
+      # window's app ID, which rusty-path-of-building sets per game.
+      name = source.windowAppId;
+      inherit (source) desktopName;
+      comment = source.description;
+      exec = "${source.pname} %u";
+      icon = source.pname;
+      categories = [ "Game" ];
+      keywords = [
+        "poe"
+        "pob"
+      ];
+      mimeTypes = [ "x-scheme-handler/${source.urlScheme}" ];
+      startupWMClass = source.windowAppId;
+    })
+  ];
 
   installPhase = ''
+    runHook preInstall
+
     pob=$out/share/${source.pname}
     mkdir -p $pob/runtime
     cp -r runtime/lua/ $pob/runtime/lua
@@ -68,6 +100,12 @@ stdenv.mkDerivation {
       --set LUA_PATH "$pob/runtime/lua/?.lua;$pob/runtime/lua/?/init.lua;$pob/src/?.lua" \
       --set LUA_CPATH "" \
       --add-flags ${game}
+
+    icons=share/icons/hicolor/256x256/apps
+    install -Dm444 ${rusty-path-of-building}/$icons/rusty-path-of-building.png \
+      $out/$icons/${source.pname}.png
+
+    runHook postInstall
   '';
 
   meta = {
