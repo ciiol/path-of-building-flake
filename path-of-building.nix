@@ -11,6 +11,7 @@ let
   sources = {
     poe1 = {
       pname = "path-of-building";
+      description = "Offline build planner for Path of Exile";
       repo = "PathOfBuilding";
       version = "2.69.0";
       hash = "sha256-QliDMbqbCh9xxjndqMy1AdZg8Yq7d778s8bl9cfTgNs=";
@@ -18,6 +19,7 @@ let
     };
     poe2 = {
       pname = "path-of-building-poe2";
+      description = "Offline build planner for Path of Exile 2";
       repo = "PathOfBuilding-PoE2";
       version = "0.23.1";
       hash = "sha256-/LXFHCaRsC/BXC2piS+XFXRKRIPeoUQh7qIbUSZwhmM=";
@@ -68,5 +70,15 @@ stdenv.mkDerivation {
       --add-flags ${game}
   '';
 
-  meta.mainProgram = source.pname;
+  meta = {
+    inherit (source) description;
+    homepage = "https://github.com/PathOfBuildingCommunity/${source.repo}";
+    changelog = "https://github.com/PathOfBuildingCommunity/${source.repo}/blob/v${source.version}/CHANGELOG.md";
+    license = with lib.licenses; [
+      mit
+      lgpl2Only # runtime/lua/base64.lua
+    ];
+    mainProgram = source.pname;
+    inherit (rusty-path-of-building.meta) platforms;
+  };
 }

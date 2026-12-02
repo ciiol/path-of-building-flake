@@ -60,5 +60,16 @@ rustPlatform.buildRustPackage (finalAttrs: {
       }
   '';
 
-  meta.mainProgram = "rusty-path-of-building";
+  meta = {
+    description = "Cross-platform runtime for Path of Building";
+    homepage = "https://github.com/meehl/rusty-path-of-building";
+    changelog = "https://github.com/meehl/rusty-path-of-building/blob/v${finalAttrs.version}/CHANGELOG.md";
+    license = with lib.licenses; [
+      mit
+      # Fonts from assets/fonts, which the binary embeds
+      ofl # Liberation Sans
+      bitstreamVera # Vera Mono
+    ];
+    mainProgram = "rusty-path-of-building";
+  };
 })
