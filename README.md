@@ -12,7 +12,7 @@ In Nix environment with [enabled flakes](https://nixos.wiki/wiki/Flakes#Enable_f
 can run Path of Building (Path of Exile 1) with:
 
 ```sh
-nix run github:ciiol/path-of-building-flake
+nix run github:ciiol/path-of-building-flake#path-of-building
 ```
 
 and Path of Building 2 (Path of Exile 2) with:

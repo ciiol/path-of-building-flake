@@ -37,7 +37,8 @@
         };
 
         apps = {
-          default = {
+          default = apps.path-of-building;
+          path-of-building = {
             type = "app";
             program = "${launcher packages packages.path-of-building}";
           };
