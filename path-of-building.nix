@@ -6,14 +6,14 @@ let
       pname = "path-of-building";
       repo = "PathOfBuilding";
       version = "2.69.0";
-      sha256 = "1nw0sg3zbrf6ngybwxxvibqn1mh1np6aip9rqrqiy2lvp8qq6n22";
+      hash = "sha256-QliDMbqbCh9xxjndqMy1AdZg8Yq7d778s8bl9cfTgNs=";
       patches = [ ];
     };
     poe2 = {
       pname = "path-of-building-poe2";
       repo = "PathOfBuilding-PoE2";
       version = "0.23.1";
-      sha256 = "0qw6f0k526x2xqhl98fyhd24lx0mjwpqka9dbk0jzc4i4qfcbdgw";
+      hash = "sha256-/LXFHCaRsC/BXC2piS+XFXRKRIPeoUQh7qIbUSZwhmM=";
       patches = [
         # PoB2 caches currency rates in the directory above its scripts, which
         # is in the read-only Nix store.
@@ -30,9 +30,10 @@ pkgs.stdenv.mkDerivation {
     "env"
   ];
 
-  src = fetchTarball {
-    url = "https://github.com/PathOfBuildingCommunity/${source.repo}/archive/refs/tags/v${source.version}.tar.gz";
-    inherit (source) sha256;
+  src = pkgs.fetchFromGitHub {
+    owner = "PathOfBuildingCommunity";
+    inherit (source) repo hash;
+    tag = "v${source.version}";
   };
   patches = [ ./patches/pob-stop-updates.patch ] ++ source.patches;
 
