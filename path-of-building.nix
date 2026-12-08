@@ -29,13 +29,9 @@ let
       urlScheme = "pob2";
       windowAppId = "rusty-path-of-building-2";
       repo = "PathOfBuilding-PoE2";
-      version = "0.23.1";
-      hash = "sha256-/LXFHCaRsC/BXC2piS+XFXRKRIPeoUQh7qIbUSZwhmM=";
-      patches = [
-        # PoB2 caches currency rates in the directory above its scripts, which
-        # is in the read-only Nix store.
-        ./patches/pob2-currency-cache-user-path.patch
-      ];
+      version = "0.24.0";
+      hash = "sha256-/ppUyo48NRS0dgsrvPMvPIrQa08kCwHUwOJeEh03DCo=";
+      patches = [ ];
     };
   };
   source = sources.${game};
