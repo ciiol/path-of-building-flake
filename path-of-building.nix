@@ -29,8 +29,8 @@ let
       urlScheme = "pob2";
       windowAppId = "rusty-path-of-building-2";
       repo = "PathOfBuilding-PoE2";
-      version = "0.24.0";
-      hash = "sha256-/ppUyo48NRS0dgsrvPMvPIrQa08kCwHUwOJeEh03DCo=";
+      version = "0.25.0";
+      hash = "sha256-dRbIAH1dqpvijYHr6m+AleM8UJhWiFoDA4w3dfr63TM=";
       patches = [ ];
     };
   };
